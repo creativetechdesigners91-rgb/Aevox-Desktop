@@ -1,0 +1,2 @@
+- [Orval date-format fields](orval-date-coercion.md) — orval emits `zod.coerce.date()` for OpenAPI date/date-time fields, producing JS `Date` objects that clash with Drizzle `date` columns in string mode.
+- [Orval query hook call shape](orval-query-hook-shape.md) — parameterized query hooks take `(params, options)` positionally, not `{params, query}`; and `query.queryKey` is required, not optional, when passed.

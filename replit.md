@@ -1,10 +1,26 @@
-# [Project name]
+# Aevox OS
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A browser-based desktop operating system that replicates a premium macOS experience: translucent menu bar, floating dock, draggable windows with traffic-light controls, and a suite of genuinely working apps (no mock data).
+
+## Apps
+
+- **Finder** / **Terminal** — share one real, backend-persisted virtual filesystem (create/rename/delete folders & files, edit text, shell commands like `ls`/`cd`/`mkdir`/`cat`/`echo >`).
+- **Notes** — backend-persisted notes with autosave.
+- **Calendar** — backend-persisted events with a month-grid view.
+- **Settings** — wallpaper/theme/accent color, persisted and applied live.
+- **Calculator** — pure client-side logic.
+- **Web Browser** — real iframe browser; DuckDuckGo HTML-lite search by default, direct URL navigation, "open in new tab" fallback for sites that block framing (e.g. Google, most bank sites).
+- **YouTube** — plays any real YouTube video via the official embed; a curated shelf resolves live titles/thumbnails via the YouTube oEmbed API (proxied server-side).
+- **Weather** — live current conditions + forecast from Open-Meteo (proxied server-side).
+- **Music** — live internet radio search & streaming via Radio Browser API (proxied server-side).
+- **Photos** — user's own photos, stored client-side in IndexedDB (no backend/auth needed).
+
+Not included yet: **Mail** (needs the user's own account + OAuth — deliberately excluded to avoid faking it) and free-text YouTube search (needs a YouTube Data API key — the current YouTube app works fully via URL/ID + oEmbed, just not full-text search).
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server
+- `pnpm --filter @workspace/aevox-os run dev` — run the desktop OS frontend
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -18,28 +34,9 @@ _Replace the heading above with the project's name, and this line with one sente
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
-
-## Where things live
-
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
-
-## Architecture decisions
-
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Frontend: React + Vite, TanStack Query, Radix UI, Tailwind, framer-motion, lucide-react
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- No emojis in the UI — use `lucide-react` icons for all iconography.
+- Never ship mock/placeholder data — every app must be genuinely functional end to end.

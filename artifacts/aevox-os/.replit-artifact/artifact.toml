@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Aevox OS"
+version = "1.0.0"
+id = "artifacts/aevox-os"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19027
+
+[services.development]
+run = "pnpm --filter @workspace/aevox-os run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aevox-os", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/aevox-os/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19027"
+BASE_PATH = "/"

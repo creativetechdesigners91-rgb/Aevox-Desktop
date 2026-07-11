@@ -3,13 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for Aevox OS
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: files
+    description: Virtual filesystem for Finder and Terminal
+  - name: notes
+    description: Notes app
+  - name: events
+    description: Calendar app
+  - name: settings
+    description: Desktop settings (wallpaper, theme, accent)
+  - name: youtube
+    description: YouTube oEmbed proxy
+  - name: weather
+    description: Live weather proxy (Open-Meteo)
+  - name: radio
+    description: Live internet radio station directory (Radio Browser)
 paths:
   /healthz:
     get:
@@ -24,6 +38,324 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /files:
+    get:
+      operationId: listFiles
+      tags: [files]
+      summary: List all filesystem nodes
+      responses:
+        "200":
+          description: All nodes (flat list, client builds the tree from parentId)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FileNode"
+    post:
+      operationId: createFile
+      tags: [files]
+      summary: Create a file or folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FileNodeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileNode"
+
+  /files/{id}:
+    patch:
+      operationId: updateFile
+      tags: [files]
+      summary: Rename, move, or edit content of a file/folder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FileNodeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileNode"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteFile
+      tags: [files]
+      summary: Delete a file or folder (and its descendants)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /notes:
+    get:
+      operationId: listNotes
+      tags: [notes]
+      summary: List all notes
+      responses:
+        "200":
+          description: List of notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+    post:
+      operationId: createNote
+      tags: [notes]
+      summary: Create a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+
+  /notes/{id}:
+    patch:
+      operationId: updateNote
+      tags: [notes]
+      summary: Update a note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteNote
+      tags: [notes]
+      summary: Delete a note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List all calendar events
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalendarEvent"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create a calendar event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalendarEventInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarEvent"
+
+  /events/{id}:
+    patch:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update a calendar event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalendarEventUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalendarEvent"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete a calendar event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get desktop settings
+      responses:
+        "200":
+          description: Current settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DesktopSettings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update desktop settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesktopSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DesktopSettings"
+
+  /youtube/oembed:
+    get:
+      operationId: getYoutubeOembed
+      tags: [youtube]
+      summary: Resolve title/author/thumbnail/embed html for a YouTube URL or video ID
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: oEmbed metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YoutubeOembedResult"
+        "400":
+          description: Invalid URL
+        "404":
+          description: Video not found
+
+  /weather:
+    get:
+      operationId: getWeather
+      tags: [weather]
+      summary: Get live current weather + forecast for a city
+      parameters:
+        - name: city
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Weather data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherResult"
+        "404":
+          description: City not found
+
+  /radio/stations:
+    get:
+      operationId: searchRadioStations
+      tags: [radio]
+      summary: Search live internet radio stations
+      parameters:
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching stations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RadioStation"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +366,159 @@ components:
       required:
         - status
 
+    FileNode:
+      type: object
+      required: [id, name, type, parentId, content, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string, enum: [folder, file] }
+        parentId: { type: ["integer", "null"] }
+        content: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    FileNodeInput:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string, minLength: 1 }
+        type: { type: string, enum: [folder, file] }
+        parentId: { type: ["integer", "null"] }
+        content: { type: string }
+    FileNodeUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        parentId: { type: ["integer", "null"] }
+        content: { type: string }
+
+    Note:
+      type: object
+      required: [id, title, content, color, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        content: { type: string }
+        color: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    NoteInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, minLength: 1 }
+        content: { type: string }
+        color: { type: string }
+    NoteUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        content: { type: string }
+        color: { type: string }
+
+    CalendarEvent:
+      type: object
+      required: [id, title, date, startTime, endTime, color, notes, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        date: { type: string, format: date }
+        startTime: { type: string }
+        endTime: { type: string }
+        color: { type: string }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    CalendarEventInput:
+      type: object
+      required: [title, date]
+      properties:
+        title: { type: string, minLength: 1 }
+        date: { type: string, format: date }
+        startTime: { type: string }
+        endTime: { type: string }
+        color: { type: string }
+        notes: { type: string }
+    CalendarEventUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        date: { type: string, format: date }
+        startTime: { type: string }
+        endTime: { type: string }
+        color: { type: string }
+        notes: { type: string }
+
+    DesktopSettings:
+      type: object
+      required: [id, wallpaper, theme, accentColor, updatedAt]
+      properties:
+        id: { type: integer }
+        wallpaper: { type: string }
+        theme: { type: string, enum: [light, dark] }
+        accentColor: { type: string }
+        updatedAt: { type: string, format: date-time }
+    DesktopSettingsUpdate:
+      type: object
+      properties:
+        wallpaper: { type: string }
+        theme: { type: string, enum: [light, dark] }
+        accentColor: { type: string }
+
+    YoutubeOembedResult:
+      type: object
+      required: [videoId, title, authorName, thumbnailUrl, embedUrl]
+      properties:
+        videoId: { type: string }
+        title: { type: string }
+        authorName: { type: string }
+        thumbnailUrl: { type: string }
+        embedUrl: { type: string }
+
+    WeatherResult:
+      type: object
+      required:
+        [
+          city,
+          country,
+          latitude,
+          longitude,
+          temperatureC,
+          feelsLikeC,
+          windSpeedKmh,
+          weatherCode,
+          isDay,
+          daily,
+        ]
+      properties:
+        city: { type: string }
+        country: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        temperatureC: { type: number }
+        feelsLikeC: { type: number }
+        windSpeedKmh: { type: number }
+        weatherCode: { type: integer }
+        isDay: { type: boolean }
+        daily:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeatherDailyForecast"
+    WeatherDailyForecast:
+      type: object
+      required: [date, maxTempC, minTempC, weatherCode]
+      properties:
+        date: { type: string, format: date }
+        maxTempC: { type: number }
+        minTempC: { type: number }
+        weatherCode: { type: integer }
+
+    RadioStation:
+      type: object
+      required: [id, name, url, favicon, tags, country]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        url: { type: string }
+        favicon: { type: string }
+        tags: { type: string }
+        country: { type: string }
