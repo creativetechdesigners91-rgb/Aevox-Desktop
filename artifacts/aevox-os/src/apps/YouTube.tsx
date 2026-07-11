@@ -2,13 +2,17 @@ import { useState } from 'react';
 import { useGetYoutubeOembed } from '@workspace/api-client-react';
 import { Search, Play } from 'lucide-react';
 
+// Curated for reliable playback: many official/label music videos restrict
+// embedding to approved domains and show "Video unavailable" when framed
+// from a third-party site (works fine on youtube.com itself, but not here).
+// These are all openly embeddable everywhere.
 const POPULAR_VIDEOS = [
-  'dQw4w9WgXcQ', // Rick Astley
-  'jNQXAC9IVRw', // Me at the zoo (first youtube video)
-  '9bZkp7q19f0', // Gangnam Style
-  'kffacxfA7G4', // Justin Bieber Baby
-  'V-_O7nl0Ii0', // Lofi girl
-  '09R8_2nJtjg', // Sugar crash
+  'jNQXAC9IVRw', // Me at the zoo (first YouTube video ever)
+  'aqz-KE-bpKQ', // Big Buck Bunny (Blender Foundation)
+  'eRsGyueVLvQ', // Sintel trailer (Blender Foundation)
+  'R6MlUcmOul8', // Tears of Steel (Blender Foundation)
+  'iCvmsMzlF7o', // Brené Brown — The Power of Vulnerability (TED)
+  '_OBlgSz8sSM', // Charlie bit my finger — again!
 ];
 
 const YoutubeCard = ({ videoId, onClick }: { videoId: string, onClick: (id: string) => void }) => {

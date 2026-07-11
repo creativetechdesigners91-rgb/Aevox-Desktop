@@ -1,16 +1,33 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowRight, RotateCcw, ExternalLink } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, RotateCcw, ExternalLink, ShieldAlert } from 'lucide-react';
+
+// Homepage and search engine chosen specifically because they allow being
+// embedded in a third-party iframe (no X-Frame-Options / frame-ancestors
+// restriction). Most modern sites (Google, most banks, many news sites)
+// block framing entirely for security reasons — that's a restriction those
+// sites impose on ALL embedders, not something fixable from our side. The
+// "open in new tab" button is the real escape hatch for those.
+const HOME_URL = 'https://en.wikipedia.org/wiki/Special:Random';
+const SEARCH_URL = (q: string) => `https://old-search.marginalia.nu/search?query=${encodeURIComponent(q)}`;
 
 export const BrowserApp = () => {
-  const [url, setUrl] = useState('https://html.duckduckgo.com/html/');
+  const [url, setUrl] = useState(HOME_URL);
   const [inputUrl, setInputUrl] = useState('');
-  const [history, setHistory] = useState<string[]>(['https://html.duckduckgo.com/html/']);
+  const [history, setHistory] = useState<string[]>([HOME_URL]);
   const [historyIndex, setHistoryIndex] = useState(0);
+  const [loadedAt, setLoadedAt] = useState(Date.now());
+  const [showBlockedNotice, setShowBlockedNotice] = useState(false);
+
+  useEffect(() => {
+    setShowBlockedNotice(false);
+    const timer = setTimeout(() => setShowBlockedNotice(true), 4000);
+    return () => clearTimeout(timer);
+  }, [loadedAt]);
 
   const navigate = (newUrl: string) => {
     let finalUrl = newUrl;
     if (!newUrl.startsWith('http://') && !newUrl.startsWith('https://')) {
-      finalUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(newUrl)}`;
+      finalUrl = SEARCH_URL(newUrl);
     }
     
     const newHistory = history.slice(0, historyIndex + 1);
@@ -19,6 +36,7 @@ export const BrowserApp = () => {
     setHistoryIndex(newHistory.length - 1);
     setUrl(finalUrl);
     setInputUrl('');
+    setLoadedAt(Date.now());
   };
 
   const goBack = () => {

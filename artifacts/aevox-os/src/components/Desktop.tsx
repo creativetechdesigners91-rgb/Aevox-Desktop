@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useSettingsContext } from '@/contexts/SettingsContext';
 import { useWindowContext } from '@/contexts/WindowContext';
 import { getWallpaperCss } from '@/utils/wallpapers';
@@ -7,7 +8,13 @@ import { Window } from './Window';
 
 export const Desktop = () => {
   const { wallpaper } = useSettingsContext();
-  const { windows } = useWindowContext();
+  const { windows, openWindow } = useWindowContext();
+
+  useEffect(() => {
+    const debugApp = new URLSearchParams(window.location.search).get('debugOpen');
+    if (debugApp) openWindow(debugApp as any);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div 
